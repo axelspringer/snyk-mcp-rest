@@ -1,6 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { IssuesApi, ProjectsApi, Configuration } from './generated';
 import { allTools } from './tools';
+import { SnykProxyClient } from './snyk-proxy';
+import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 /**
  * Create MCP Server with all registered tools
@@ -67,6 +69,38 @@ export async function startMCPServer() {
   loadEnv();
   
   const server = createMCPServer();
+
+  // Initialize and connect to Snyk CLI Proxy
+  try {
+    const snykProxy = new SnykProxyClient();
+    await snykProxy.connect();
+    const snykTools = await snykProxy.listTools();
+    const snykToolNames = new Set(snykTools.map((t) => t.name));
+
+    // Hack: Access internal server to wrap handlers
+    const internalServer = (server as any).server;
+    const originalListHandler = internalServer._requestHandlers.get('tools/list');
+    const originalCallHandler = internalServer._requestHandlers.get('tools/call');
+
+    internalServer.setRequestHandler(ListToolsRequestSchema, async (req: any) => {
+      const result = await originalListHandler(req);
+      return {
+        tools: [...result.tools, ...snykTools],
+        nextCursor: result.nextCursor,
+      };
+    });
+
+    internalServer.setRequestHandler(CallToolRequestSchema, async (req: any) => {
+      if (snykToolNames.has(req.params.name)) {
+        return await snykProxy.callTool(req.params.name, req.params.arguments);
+      }
+      return await originalCallHandler(req);
+    });
+
+    console.error(`Registered ${snykTools.length} Snyk CLI tools`);
+  } catch (error) {
+    console.error('Failed to connect to Snyk CLI proxy:', error);
+  }
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error('Snyk MCP Server running on stdio');

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ProjectsApi, Configuration } from '../../src/generated/index.js';
 import { AxiosError } from 'axios';
-import { handleFindProjects, findProjectsTool } from '../../src/tools/find-projects';
+import { handleFindProjects, findProjectsTool } from '../../src/tools/snyk-rest-find-projects';
 
 describe('Find Projects Tool', () => {
   let mockProjectsApi: ProjectsApi;
@@ -16,7 +16,7 @@ describe('Find Projects Tool', () => {
 
   describe('Tool Definition', () => {
     it('should have correct tool name', () => {
-      expect(findProjectsTool.name).toBe('find_projects');
+      expect(findProjectsTool.name).toBe('snyk_rest_find_projects');
     });
 
     it('should have description', () => {

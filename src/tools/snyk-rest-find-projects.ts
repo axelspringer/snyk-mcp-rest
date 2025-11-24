@@ -80,8 +80,8 @@ export async function handleFindProjects(
  * Find Projects tool definition
  */
 export const findProjectsTool: MCPTool<typeof findProjectsInputSchema> = {
-  name: 'find_projects',
-  description: 'Search for Snyk projects by name. Returns a list of projects where the project name contains the provided query string (case-insensitive substring match).',
+  name: 'snyk_rest_find_projects',
+  description: 'Search for Snyk projects by name using the Snyk REST API. Returns a list of projects where the project name contains the provided query string (case-insensitive substring match).',
   inputSchema: findProjectsInputSchema,
   handler: handleFindProjects,
 };

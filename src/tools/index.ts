@@ -5,16 +5,16 @@
 
 export * from './types';
 export * from './utils';
-export * from './get-issues';
-export * from './get-issue';
-export * from './get-repo-issues';
-export * from './find-projects';
+export * from './snyk-rest-get-issues';
+export * from './snyk-rest-get-issue';
+export * from './snyk-rest-get-repo-issues';
+export * from './snyk-rest-find-projects';
 
 // Re-export all tools as an array for convenience
-import { getIssuesTool } from './get-issues';
-import { getIssueTool } from './get-issue';
-import { getRepoIssuesTool } from './get-repo-issues';
-import { findProjectsTool } from './find-projects';
+import { getIssuesTool } from './snyk-rest-get-issues';
+import { getIssueTool } from './snyk-rest-get-issue';
+import { getRepoIssuesTool } from './snyk-rest-get-repo-issues';
+import { findProjectsTool } from './snyk-rest-find-projects';
 
 export const allTools = [
   getIssuesTool,

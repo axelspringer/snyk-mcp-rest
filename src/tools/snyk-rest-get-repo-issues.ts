@@ -155,8 +155,8 @@ export async function handleGetRepoIssues(
  * Get Repo Issues tool definition
  */
 export const getRepoIssuesTool: MCPTool<typeof getRepoIssuesInputSchema> = {
-  name: 'get_repo_issues',
-  description: 'Retrieve all Snyk issues for projects matching a repository name. Searches for projects by name prefix and aggregates issues from all matching projects.',
+  name: 'snyk_rest_get_repo_issues',
+  description: 'Retrieve all Snyk issues for projects matching a repository name using the Snyk REST API. Searches for projects by name prefix and aggregates issues from all matching projects.',
   inputSchema: getRepoIssuesInputSchema,
   handler: handleGetRepoIssues,
 };

@@ -63,7 +63,7 @@ console.log(`🔍 Searching for projects matching: "${query}"\n`);
 
 // Run the MCP tool
 (async () => {
-  const result = await runMCPTool('find_projects', { query });
+  const result = await runMCPTool('snyk-find-projects', { query });
 
   if (!result.success) {
     outputJSON({

@@ -68,7 +68,7 @@ console.log(`🔍 Retrieving issue: ${issueId}\n`);
 
 // Run the MCP tool
 (async () => {
-  const result = await runMCPTool('get_issue', { issue_id: issueId });
+  const result = await runMCPTool('snyk-get-issue', { issue_id: issueId });
 
   if (!result.success) {
     console.error('❌ Error:', result.error);

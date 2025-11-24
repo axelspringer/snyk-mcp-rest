@@ -97,7 +97,7 @@ if (severity) {
 
 // Run the MCP tool
 (async () => {
-  const result = await runMCPTool('get_issues', args);
+  const result = await runMCPTool('snyk-get-issues', args);
 
   if (!result.success) {
     console.error('❌ Error:', result.error);

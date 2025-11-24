@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { IssuesApi, ProjectsApi, Configuration } from '../../src/generated/index.js';
 import { AxiosError } from 'axios';
-import { handleGetIssues, getIssuesTool, getIssuesInputSchema } from '../../src/tools/get-issues';
+import { handleGetIssues, getIssuesTool, getIssuesInputSchema } from '../../src/tools/snyk-rest-get-issues';
 
 describe('Get Issues Tool', () => {
   let mockIssuesApi: IssuesApi;
@@ -18,7 +18,7 @@ describe('Get Issues Tool', () => {
 
   describe('Tool Definition', () => {
     it('should have correct tool name', () => {
-      expect(getIssuesTool.name).toBe('get_issues');
+      expect(getIssuesTool.name).toBe('snyk_rest_get_issues');
     });
 
     it('should have description', () => {

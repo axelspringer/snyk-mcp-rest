@@ -11,22 +11,22 @@ describe('Tools Index', () => {
   describe('Tool Exports', () => {
     it('should export getIssuesTool', () => {
       expect(getIssuesTool).toBeDefined();
-      expect(getIssuesTool.name).toBe('get_issues');
+      expect(getIssuesTool.name).toBe('snyk_rest_get_issues');
     });
 
     it('should export getIssueTool', () => {
       expect(getIssueTool).toBeDefined();
-      expect(getIssueTool.name).toBe('get_issue');
+      expect(getIssueTool.name).toBe('snyk_rest_get_issue');
     });
 
     it('should export getRepoIssuesTool', () => {
       expect(getRepoIssuesTool).toBeDefined();
-      expect(getRepoIssuesTool.name).toBe('get_repo_issues');
+      expect(getRepoIssuesTool.name).toBe('snyk_rest_get_repo_issues');
     });
 
     it('should export findProjectsTool', () => {
       expect(findProjectsTool).toBeDefined();
-      expect(findProjectsTool.name).toBe('find_projects');
+      expect(findProjectsTool.name).toBe('snyk_rest_find_projects');
     });
   });
 

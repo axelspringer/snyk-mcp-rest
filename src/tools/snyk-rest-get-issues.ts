@@ -116,8 +116,8 @@ export async function handleGetIssues(
  * Get Issues tool definition
  */
 export const getIssuesTool: MCPTool<typeof getIssuesInputSchema> = {
-  name: 'get_issues',
-  description: 'Retrieve Snyk issues for an organization and project. Requires a Project ID in UUID format.',
+  name: 'snyk_rest_get_issues',
+  description: 'Retrieve Snyk issues for an organization and project using the Snyk REST API. Requires a Project ID in UUID format.',
   inputSchema: getIssuesInputSchema,
   handler: handleGetIssues,
 };

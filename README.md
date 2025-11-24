@@ -2,7 +2,35 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-TypeScript client for the Snyk REST API with built-in Model Context Protocol (MCP) server support. This package provides both a type-safe API client auto-generated from the official Snyk OpenAPI specification and an MCP server for AI assistant integrations.
+TypeScript client for the Snyk REST API with built-in Model Context Protocol (MCP) server support. This package provides both a type-safe API client auto-generated from the official Snyk OpenAPI specification and a comprehensive MCP server that exposes **both Snyk CLI tools and REST API tools** for AI assistant integrations.
+
+## Architecture
+
+This MCP server provides a **unified interface** to Snyk security scanning through two complementary tool sets:
+
+### 🔧 Snyk CLI Tools (via Proxy)
+
+The server automatically connects to the Snyk CLI and proxies all native CLI commands as MCP tools. These tools provide comprehensive security scanning capabilities:
+
+- **`snyk_test`** - Test projects for vulnerabilities
+- **`snyk_code_test`** - Static code analysis for security issues
+- **`snyk_container_test`** - Container image scanning
+- **`snyk_iac_test`** - Infrastructure as Code scanning
+- **`snyk_monitor`** - Monitor projects in Snyk dashboard
+- **`snyk_sbom_test`** - SBOM generation and testing
+- **`snyk_send_feedback`** - Report security metrics
+- **`snyk_trust`**, **`snyk_version`**, and more
+
+### 🌐 REST API Tools (Custom)
+
+Additionally, the server provides custom-built tools using the Snyk REST API for management and querying operations:
+
+- **`snyk_rest_find_projects`** - Search for projects by name
+- **`snyk_rest_get_issues`** - Retrieve issues for a project
+- **`snyk_rest_get_issue`** - Get detailed issue information
+- **`snyk_rest_get_repo_issues`** - Aggregate issues across repository projects
+
+This dual-tool architecture gives AI assistants the best of both worlds: the full power of Snyk CLI for scanning operations, combined with efficient REST API access for querying and management tasks.
 
 ## Features
 
@@ -39,52 +67,52 @@ npm run build
 ### Basic API Client Usage
 
 ```typescript
-import { Configuration, OrgsApi, IssuesApi } from 'snyk-mcp-rest';
+import { Configuration, OrgsApi, IssuesApi } from "snyk-mcp-rest";
 
 // Configure API client
 const config = new Configuration({
   apiKey: process.env.SNYK_API_KEY,
-  basePath: 'https://api.snyk.io/rest'
+  basePath: "https://api.snyk.io/rest",
 });
 
 // Or use the helper function
-import { createConfiguration } from 'snyk-mcp-rest';
+import { createConfiguration } from "snyk-mcp-rest";
 const config = createConfiguration(process.env.SNYK_API_KEY!);
 
 // Use Organizations API
 const orgsApi = new OrgsApi(config);
-const orgs = await orgsApi.listOrgs({ 
-  version: '2024-11-05' 
+const orgs = await orgsApi.listOrgs({
+  version: "2024-11-05",
 });
 
 // Use Issues API
 const issuesApi = new IssuesApi(config);
 const issues = await issuesApi.listOrgIssues({
-  version: '2024-11-05',
-  orgId: 'your-org-id',
-  status: ['open'],
-  limit: 100
+  version: "2024-11-05",
+  orgId: "your-org-id",
+  status: ["open"],
+  limit: 100,
 });
 
 // Use Projects API to find projects by repository name
 const projectsApi = new ProjectsApi(config);
 const projects = await projectsApi.listOrgProjects({
-  version: '2024-11-05',
-  orgId: 'your-org-id',
-  names: ['owner/my-repo']  // Filter by repository name
+  version: "2024-11-05",
+  orgId: "your-org-id",
+  names: ["owner/my-repo"], // Filter by repository name
 });
 
 // Get project IDs from matching repositories
-const projectIds = projects.data.data?.map(p => p.id) || [];
+const projectIds = projects.data.data?.map((p) => p.id) || [];
 
 // Fetch issues for specific projects
 if (projectIds.length > 0) {
   const projectIssues = await issuesApi.listOrgIssues({
-    version: '2024-11-05',
-    orgId: 'your-org-id',
+    version: "2024-11-05",
+    orgId: "your-org-id",
     scanItemId: projectIds[0],
-    scanItemType: 'project' as any,
-    status: ['open']
+    scanItemType: "project" as any,
+    status: ["open"],
   });
 }
 ```
@@ -108,40 +136,48 @@ npm run mcp-server:build
 
 Test the MCP server without Claude Desktop using the provided test scripts:
 
-**Testing get_issues tool:**
+**List all available tools:**
+
+```bash
+npx ts-node examples/list-tools.ts
+```
+
+This will show both Snyk CLI tools and REST API tools.
+
+**Testing REST API tools:**
 
 ```bash
 # Build the project first
 npm run build
 
-# Run the get_issues test script
-npx ts-node examples/get-issues.ts [project-id] [status] [severity]
+# Test snyk_rest_get_issues tool
+npx ts-node examples/snyk-rest-get-issues.ts [project-id] [status] [severity]
 
 # Examples:
-npx ts-node examples/get-issues.ts                                          # All open issues
-npx ts-node examples/get-issues.ts 12345678-1234-1234-1234-123456789012    # Open issues for specific project
-npx ts-node examples/get-issues.ts 12345678-1234-1234-1234-123456789012 resolved  # Resolved issues for project
-npx ts-node examples/get-issues.ts 12345678-1234-1234-1234-123456789012 open critical  # Critical open issues
-npx ts-node examples/get-issues.ts "" resolved high                         # All resolved high severity issues
+npx ts-node examples/snyk-rest-get-issues.ts                                          # All open issues
+npx ts-node examples/snyk-rest-get-issues.ts 12345678-1234-1234-1234-123456789012    # Open issues for specific project
+npx ts-node examples/snyk-rest-get-issues.ts 12345678-1234-1234-1234-123456789012 resolved  # Resolved issues for project
+npx ts-node examples/snyk-rest-get-issues.ts 12345678-1234-1234-1234-123456789012 open critical  # Critical open issues
+npx ts-node examples/snyk-rest-get-issues.ts "" resolved high                         # All resolved high severity issues
 ```
 
-The `get-issues.ts` script accepts the same parameters as the `get_issues` MCP tool:
+The `snyk-rest-get-issues.ts` script accepts the same parameters as the `snyk_rest_get_issues` MCP tool:
 
 - `projectId` - Project ID in UUID format (optional)
 - `status` - Issue status: open, resolved, ignored (optional, default: open)
 - `severity` - Issue severity: low, medium, high, critical (optional)
 
-**Testing get_issue tool:**
+**Testing snyk_rest_get_issue tool:**
 
 ```bash
 # Get detailed information about a specific issue
-npx ts-node examples/get-issue.ts <issue-id>
+npx ts-node examples/snyk-rest-get-issue.ts <issue-id>
 
 # Example:
-npx ts-node examples/get-issue.ts 12345678-1234-1234-1234-123456789012
+npx ts-node examples/snyk-rest-get-issue.ts 12345678-1234-1234-1234-123456789012
 ```
 
-The `get-issue.ts` script requires:
+The `snyk-rest-get-issue.ts` script requires:
 
 - `issue_id` - The unique identifier (UUID) of the issue to retrieve (required)
 
@@ -180,9 +216,7 @@ Build the project first with `npm run build`, then:
   "mcpServers": {
     "snyk-rest-api": {
       "command": "node",
-      "args": [
-        "/absolute/path/to/snyk-mcp-rest/dist/mcp-server.js"
-      ],
+      "args": ["/absolute/path/to/snyk-mcp-rest/dist/mcp-server.js"],
       "env": {
         "SNYK_API_KEY": "your-snyk-api-key-here",
         "SNYK_ORG_ID": "your-org-id-uuid-here",
@@ -197,35 +231,56 @@ Build the project first with `npm run build`, then:
 
 #### Available MCP Tools
 
-- **get_issues** - Retrieve Snyk security issues for an organization and project
+The MCP server provides two types of tools:
+
+### Snyk CLI Tools
+
+All native Snyk CLI commands are available as MCP tools with the `snyk_` prefix. For a complete list of available CLI tools and their parameters, run:
+
+```bash
+npx ts-node examples/list-tools.ts
+```
+
+Key CLI tools include:
+
+- **`snyk_test`** - Test projects for open source vulnerabilities
+- **`snyk_code_test`** - Static application security testing (SAST)
+- **`snyk_container_test`** - Container and Kubernetes security scanning
+- **`snyk_iac_test`** - Infrastructure as Code scanning
+- **`snyk_monitor`** - Snapshot and continuously monitor projects
+- **`snyk_sbom_test`** - Generate and test Software Bill of Materials
+
+Refer to the [official Snyk CLI documentation](https://docs.snyk.io/snyk-cli/commands) for detailed usage of each CLI tool.
+
+### REST API Tools
+
+Custom tools built using the Snyk REST API for querying and management:
+
+- **snyk_rest_find_projects** - Search for Snyk projects by name using the Snyk REST API
+
   - Parameters:
-    - `projectId` (optional): Project ID in UUID format (e.g., `"12345678-1234-1234-1234-123456789012"`).
-    - `status` (optional): Filter by status (`open`, `resolved`, `ignored`)
-    - `severity` (optional): Filter by severity (`low`, `medium`, `high`, `critical`)
+    - `query` (required): Search query string to match against project names
   - Configuration (via environment variables):
     - `SNYK_ORG_ID` (required): Snyk Organization ID (UUID)
-    - `SNYK_ORG_SLUG` (required): Organization slug for URLs
-  - Returns: Formatted issues with direct Snyk URLs. The `repository` field will be `null` unless explicitly provided by specialized tools like `get_repo_issues`
-  
+  - Returns: List of projects with their IDs and names
+
+- **snyk_rest_get_issues** - Retrieve Snyk security issues for an organization and project using the Snyk REST API
+
+  - `SNYK_ORG_ID` (required): Snyk Organization ID (UUID)
+  - `SNYK_ORG_SLUG` (required): Organization slug for URLs
+  - Returns: Formatted issues with direct Snyk URLs. The `repository` field will be `null` unless explicitly provided by specialized tools like `snyk_rest_get_repo_issues`
+
   **Note**: The `projectId` parameter must be in UUID format. To find the Project ID for a repository:
-  
+
   ```typescript
   const projectsApi = new ProjectsApi(config);
   const projects = await projectsApi.listOrgProjects({
-    version: '2024-11-05',
-    orgId: 'your-org-id',
-    names: ['owner/my-repo']
+    version: "2024-11-05",
+    orgId: "your-org-id",
+    names: ["owner/my-repo"],
   });
   const projectId = projects.data.data?.[0]?.id;
   ```
-
-- **get_issue** - Retrieve detailed information about a specific Snyk issue
-  - Parameters:
-    - `issue_id` (required): The unique identifier (UUID) of the issue to retrieve
-  - Configuration (via environment variables):
-    - `SNYK_ORG_ID` (required): Snyk Organization ID (UUID)
-    - `SNYK_ORG_SLUG` (required): Organization slug for URLs
-  - Returns: Detailed issue information including suggested fixes, remediation advice, vulnerability details, upgrade recommendations, and references
 
 ## Available APIs
 
@@ -303,16 +358,16 @@ src/
     ├── index.ts       # Tool registry
     ├── types.ts       # Tool type definitions
     ├── utils.ts       # Shared utilities
-    ├── get-issues.ts  # get_issues tool
-    ├── get-issue.ts   # get_issue tool
-    ├── get-repo-issues.ts  # get_repo_issues tool
-    └── find-projects.ts    # find_projects tool
+    ├── snyk-rest-get-issues.ts  # snyk_rest_get_issues tool
+    ├── snyk-rest-get-issue.ts   # snyk_rest_get_issue tool
+    ├── snyk-rest-get-repo-issues.ts  # snyk_rest_get_repo_issues tool
+    └── snyk-rest-find-projects.ts    # snyk_rest_find_projects tool
 examples/
 ├── basic-usage.ts     # Basic API client usage example
-├── get-issues.ts      # MCP server testing script (get_issues tool)
-├── get-issue.ts       # MCP server testing script (get_issue tool)
-├── get-repo-issues.ts # MCP server testing script (get_repo_issues tool)
-└── find-projects.ts   # MCP server testing script (find_projects tool)
+├── snyk-rest-get-issues.ts      # MCP server testing script (snyk_rest_get_issues tool)
+├── snyk-rest-get-issue.ts       # MCP server testing script (snyk_rest_get_issue tool)
+├── snyk-rest-get-repo-issues.ts # MCP server testing script (snyk_rest_get_repo_issues tool)
+└── snyk-rest-find-projects.ts   # MCP server testing script (snyk_rest_find_projects tool)
 tests/
 ├── api.test.ts                    # API client tests (18 tests)
 ├── mcp-server.test.ts             # MCP server integration tests (9 tests)
@@ -332,19 +387,19 @@ res/
 The client uses Axios for HTTP operations. Handle errors appropriately:
 
 ```typescript
-import { AxiosError } from 'axios';
+import { AxiosError } from "axios";
 
 try {
   const response = await issuesApi.listOrgIssues({
-    version: '2024-11-05',
-    orgId: 'your-org-id'
+    version: "2024-11-05",
+    orgId: "your-org-id",
   });
 } catch (error) {
   if (error instanceof AxiosError) {
-    console.error('API Error:', error.response?.status);
-    console.error('Details:', error.response?.data);
+    console.error("API Error:", error.response?.status);
+    console.error("Details:", error.response?.data);
   } else {
-    console.error('Unexpected error:', error);
+    console.error("Unexpected error:", error);
   }
 }
 ```
