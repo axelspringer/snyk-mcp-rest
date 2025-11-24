@@ -28,11 +28,6 @@ NPM_VERSION=$(npm -v)
 echo "✓ npm version: $NPM_VERSION"
 echo ""
 
-# Download OpenAPI specification
-OPENAPI_URL="https://api.snyk.io/rest/openapi/2025-11-05"
-echo "📥 Downloading latest OpenAPI specification from Snyk API ($OPENAPI_URL)..."
-OPENAPI_FILE="res/snyk-openapi.json"
-
 # Create res directory if it doesn't exist
 mkdir -p res
 

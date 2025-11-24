@@ -6,7 +6,7 @@ TypeScript client for the Snyk REST API with built-in Model Context Protocol (MC
 
 ## Features
 
-- 🔄 **Auto-generated TypeScript Client** - Generated from official Snyk OpenAPI spec (2025-11-05)
+- 🔄 **Auto-generated TypeScript Client** - Generated from official Snyk OpenAPI spec
 - 🤖 **MCP Server Integration** - Built-in Model Context Protocol server for AI assistants (Claude, etc.)
 - 📦 **Complete Type Safety** - Full TypeScript support with IntelliSense
 - 🔌 **Axios-based HTTP Client** - Reliable HTTP operations with error handling
@@ -322,7 +322,7 @@ tests/
 ├── error-handling.test.ts         # Error scenarios (8 tests)
 └── index.test.ts                  # Module exports (14 tests)
 res/
-└── snyk-openapi-2025-11-05.json  # OpenAPI specification
+└── v1-api-spec.yaml  # OpenAPI specification
 ```
 
 **Important**: Never edit files in `src/generated/` - they are auto-generated from the OpenAPI spec.
@@ -368,7 +368,7 @@ You can find your Organization ID and slug in the Snyk web UI under your organiz
 ## Version Information
 
 - **API Version**: Uses Snyk REST API version `2024-11-05` (all API calls require `version` parameter)
-- **OpenAPI Spec**: Generated from `snyk-openapi-2025-11-05.json`
+- **OpenAPI Spec**: Generated from `v1-api-spec.yaml`
 - **TypeScript**: 5.9+
 - **Node.js**: Compatible with modern Node.js versions (ES2020 target)
 

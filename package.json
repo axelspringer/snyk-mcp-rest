@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "generate": "openapi-generator-cli generate >/dev/null 2>&1 && echo '✅ Code generation completed successfully' || (echo '❌ Code generation failed' && exit 1)",
+    "generate": "openapi-generator-cli generate",
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
