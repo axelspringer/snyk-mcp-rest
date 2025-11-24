@@ -4,6 +4,8 @@
 
 TypeScript client for the Snyk REST API with built-in Model Context Protocol (MCP) server support. This package provides both a type-safe API client auto-generated from the official Snyk OpenAPI specification and a comprehensive MCP server that exposes **both Snyk CLI tools and REST API tools** for AI assistant integrations.
 
+[Paul Hackenberger](https://www.linkedin.com/in/paul-hackenberger/)
+
 ## Architecture
 
 This MCP server provides a **unified interface** to Snyk security scanning through two complementary tool sets:
