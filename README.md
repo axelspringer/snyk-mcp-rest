@@ -419,8 +419,39 @@ For the MCP server, these environment variables are used:
 - `SNYK_API_KEY` (required) - Your Snyk API token (get from <https://app.snyk.io/account>)
 - `SNYK_ORG_ID` (required) - Your Snyk Organization ID (UUID format)
 - `SNYK_ORG_SLUG` (required) - Your Snyk Organization slug for URLs (e.g., `my-org`)
+- `SNYK_CLI_PROXY_ENABLED` (optional) - Enable/disable Snyk CLI tool proxying (default: `true`)
+  - Set to `false`, `0`, or `no` to disable Snyk CLI tools and only use REST API tools
+  - When disabled, only custom REST API tools (`snyk_rest_*`) will be available
+  - When enabled (default), both Snyk CLI tools and REST API tools are available
 
 You can find your Organization ID and slug in the Snyk web UI under your organization settings.
+
+**Example: Disabling Snyk CLI Proxy**
+
+If you want to use only the REST API tools and disable the Snyk CLI proxy, add this to your `.env` file:
+
+```env
+SNYK_CLI_PROXY_ENABLED=false
+```
+
+Or set it in your Claude Desktop configuration:
+
+```json
+{
+  "mcpServers": {
+    "snyk-rest-api": {
+      "command": "node",
+      "args": ["/absolute/path/to/snyk-mcp-rest/dist/mcp-server.js"],
+      "env": {
+        "SNYK_API_KEY": "your-snyk-api-key-here",
+        "SNYK_ORG_ID": "your-org-id-uuid-here",
+        "SNYK_ORG_SLUG": "your-org-slug-here",
+        "SNYK_CLI_PROXY_ENABLED": "false"
+      }
+    }
+  }
+}
+```
 
 ## Version Information
 

@@ -70,36 +70,45 @@ export async function startMCPServer() {
   
   const server = createMCPServer();
 
-  // Initialize and connect to Snyk CLI Proxy
-  try {
-    const snykProxy = new SnykProxyClient();
-    await snykProxy.connect();
-    const snykTools = await snykProxy.listTools();
-    const snykToolNames = new Set(snykTools.map((t) => t.name));
+  // Check if Snyk CLI proxy is enabled (default: true)
+  const proxyEnabled = process.env.SNYK_CLI_PROXY_ENABLED !== 'false' 
+    && process.env.SNYK_CLI_PROXY_ENABLED !== '0' 
+    && process.env.SNYK_CLI_PROXY_ENABLED !== 'no';
 
-    // Hack: Access internal server to wrap handlers
-    const internalServer = (server as any).server;
-    const originalListHandler = internalServer._requestHandlers.get('tools/list');
-    const originalCallHandler = internalServer._requestHandlers.get('tools/call');
+  if (proxyEnabled) {
+    // Initialize and connect to Snyk CLI Proxy
+    try {
+      const snykProxy = new SnykProxyClient();
+      await snykProxy.connect();
+      const snykTools = await snykProxy.listTools();
+      const snykToolNames = new Set(snykTools.map((t) => t.name));
 
-    internalServer.setRequestHandler(ListToolsRequestSchema, async (req: any) => {
-      const result = await originalListHandler(req);
-      return {
-        tools: [...result.tools, ...snykTools],
-        nextCursor: result.nextCursor,
-      };
-    });
+      // Hack: Access internal server to wrap handlers
+      const internalServer = (server as any).server;
+      const originalListHandler = internalServer._requestHandlers.get('tools/list');
+      const originalCallHandler = internalServer._requestHandlers.get('tools/call');
 
-    internalServer.setRequestHandler(CallToolRequestSchema, async (req: any) => {
-      if (snykToolNames.has(req.params.name)) {
-        return await snykProxy.callTool(req.params.name, req.params.arguments);
-      }
-      return await originalCallHandler(req);
-    });
+      internalServer.setRequestHandler(ListToolsRequestSchema, async (req: any) => {
+        const result = await originalListHandler(req);
+        return {
+          tools: [...result.tools, ...snykTools],
+          nextCursor: result.nextCursor,
+        };
+      });
 
-    console.error(`Registered ${snykTools.length} Snyk CLI tools`);
-  } catch (error) {
-    console.error('Failed to connect to Snyk CLI proxy:', error);
+      internalServer.setRequestHandler(CallToolRequestSchema, async (req: any) => {
+        if (snykToolNames.has(req.params.name)) {
+          return await snykProxy.callTool(req.params.name, req.params.arguments);
+        }
+        return await originalCallHandler(req);
+      });
+
+      console.error(`Registered ${snykTools.length} Snyk CLI tools`);
+    } catch (error) {
+      console.error('Failed to connect to Snyk CLI proxy:', error);
+    }
+  } else {
+    console.error('Snyk CLI proxy disabled via SNYK_CLI_PROXY_ENABLED environment variable');
   }
   const transport = new StdioServerTransport();
   await server.connect(transport);
