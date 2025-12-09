@@ -66,7 +66,7 @@ export async function startMCPServer() {
   const { config: loadEnv } = await import('dotenv');
   
   // Load .env file when running locally
-  loadEnv();
+  loadEnv({ debug: false });
   
   const server = createMCPServer();
 
