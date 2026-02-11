@@ -28,7 +28,7 @@
   },
   "homepage": "https://github.com/axelspringer/snyk-mcp-rest#readme",
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "^2.25.2",
+    "@openapitools/openapi-generator-cli": "^2.28.3",
     "@types/dotenv": "^6.1.1",
     "@types/node": "^24.10.1",
     "@vitest/coverage-v8": "^4.0.12",
@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.22.0",
-    "axios": "^1.13.2",
+    "axios": "^1.13.5",
     "dotenv": "^17.2.3",
     "zod-to-json-schema": "^3.25.0"
   }
